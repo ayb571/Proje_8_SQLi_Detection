@@ -37,7 +37,7 @@ Veri incelemesi ve temizleme işlemleri sonucunda 64.170 kayıt elde edilmiştir
 - Malicious: 38.306
 - Normal: 25.864
 
-Veri setindeki etiket tutarsızlığı tespit edilen bir kayıt analiz dışında bırakılmıştır. Ham veri dosyası korunmuştur.
+Etiket tutarsızlığı bulunan iki kayıt analiz dışında bırakılmıştır. Ham veri dosyası korunmuştur.
 
 ## 5. Model Geliştirme
 
