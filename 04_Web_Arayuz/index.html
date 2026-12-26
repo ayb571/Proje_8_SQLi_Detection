@@ -1,0 +1,1424 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SQLi Detection | Güvenlik Analiz Paneli</title>
+
+    <style>
+        :root {
+            --bg: #0b1120;
+            --panel: #111b2e;
+            --panel-light: #17243a;
+            --border: #263650;
+            --text: #e8eef8;
+            --muted: #8da0ba;
+            --accent: #38bdf8;
+            --green: #22c55e;
+            --red: #ef4444;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Inter, "Segoe UI", sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+
+        .layout {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 250px;
+            background: #0e1728;
+            border-right: 1px solid var(--border);
+            padding: 30px 20px;
+            flex-shrink: 0;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 45px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: #12334a;
+            color: var(--accent);
+            display: grid;
+            place-items: center;
+            font-size: 22px;
+        }
+
+        .brand h2 {
+            font-size: 16px;
+        }
+
+        .brand span {
+            color: var(--muted);
+            font-size: 11px;
+        }
+
+        .nav-title {
+            font-size: 11px;
+            color: #71839d;
+            letter-spacing: 1.5px;
+            margin: 25px 10px 12px;
+        }
+
+        .nav-item {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+            padding: 13px 12px;
+            margin-bottom: 7px;
+            cursor: pointer;
+            transition: background 0.2s ease, color 0.2s ease;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav-item.active {
+            color: var(--accent);
+            background: #142b40;
+            border: 1px solid #1c4058;
+        }
+.nav-item:hover {
+    background: #142b40;
+    color: var(--accent);
+}
+        .sidebar-footer {
+            margin-top: 65px;
+            padding: 15px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+        }
+
+        .status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--green);
+            border-radius: 50%;
+        }
+
+        main {
+            flex: 1;
+            padding: 35px 5%;
+            max-width: 1500px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .topbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 45px;
+            gap: 15px;
+        }
+
+        .breadcrumb {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .user-badge {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            padding: 10px 15px;
+            border-radius: 9px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+
+        .page-heading {
+            margin-bottom: 30px;
+        }
+
+        .eyebrow {
+            color: var(--accent);
+            font-size: 11px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: clamp(25px, 4vw, 34px);
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: var(--muted);
+            font-size: 14px;
+            line-height: 1.7;
+            max-width: 650px;
+        }
+
+        .analysis-card {
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            padding: 28px;
+            max-width: 950px;
+        }
+
+        .card-heading {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            gap: 10px;
+        }
+
+        .card-heading h3 {
+            font-size: 16px;
+        }
+
+        .badge {
+            background: #15374a;
+            color: var(--accent);
+            border-radius: 6px;
+            padding: 6px 10px;
+            font-size: 10px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 11px;
+        }
+
+        textarea {
+            width: 100%;
+            min-height: 180px;
+            resize: vertical;
+            background: #0b1424;
+            color: #b9e6ff;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 17px;
+            font-family: "Courier New", monospace;
+            font-size: 13px;
+            line-height: 1.7;
+            outline: none;
+        }
+
+        textarea:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px #38bdf820;
+        }
+
+        textarea::placeholder {
+            color: #52647d;
+        }
+
+        .input-footer {
+            display: flex;
+            justify-content: space-between;
+            color: var(--muted);
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .mode-section {
+            margin-top: 28px;
+        }
+
+        .mode-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .mode-option {
+            background: #0d1728;
+            border: 1px solid var(--border);
+            padding: 17px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .mode-option.selected {
+            border-color: var(--accent);
+            background: #12283b;
+        }
+
+        .mode-option strong {
+            display: block;
+            font-size: 13px;
+            margin-bottom: 7px;
+        }
+
+        .mode-option p {
+            color: var(--muted);
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .mode-option input {
+            display: none;
+        }
+
+        .button-row {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 25px;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: .2s;
+        }
+
+        .analyze-btn {
+            background: var(--accent);
+            color: #061421;
+            padding: 14px 25px;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
+        .analyze-btn:hover {
+            background: #7dd3fc;
+            transform: translateY(-1px);
+        }
+
+        .analyze-btn:disabled {
+            opacity: .5;
+            cursor: wait;
+            transform: none;
+        }
+
+        .result-card {
+            display: none;
+            max-width: 950px;
+            margin-top: 25px;
+            padding: 25px;
+            background: var(--panel);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+        }
+
+        .result-card.visible {
+            display: block;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            gap: 12px;
+        }
+
+        .result-status {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .result-status.normal {
+            color: var(--green);
+        }
+
+        .result-status.malicious {
+            color: var(--red);
+        }
+
+        .metrics {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .metric {
+            padding: 17px;
+            background: #0d1728;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+        }
+
+        .metric span {
+            display: block;
+            color: var(--muted);
+            font-size: 11px;
+            margin-bottom: 9px;
+        }
+
+        .metric strong {
+            font-size: 20px;
+        }
+
+        .result-details {
+            margin-top: 20px;
+            color: var(--muted);
+            font-size: 12px;
+            line-height: 1.8;
+        }
+
+        .result-details code {
+            display: block;
+            margin-top: 10px;
+            padding: 13px;
+            background: #0b1424;
+            border-radius: 8px;
+            color: #b9e6ff;
+            overflow-wrap: anywhere;
+            white-space: pre-wrap;
+        }
+
+        .findings {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .finding {
+            padding: 6px 10px;
+            border-radius: 6px;
+            background: #26344b;
+            color: #cbd5e1;
+            font-size: 11px;
+        }
+
+        .empty-findings {
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .error {
+            display: none;
+            color: #fca5a5;
+            background: #451a24;
+            padding: 13px;
+            border-radius: 8px;
+            margin-top: 15px;
+            font-size: 12px;
+        }
+
+        .error.visible {
+            display: block;
+        }
+
+        .footer {
+            max-width: 950px;
+            color: #60738e;
+            font-size: 11px;
+            margin-top: 35px;
+            padding-top: 20px;
+            border-top: 1px solid var(--border);
+        }
+
+        @media(max-width: 850px) {
+            .sidebar {
+                display: none;
+            }
+
+            main {
+                padding: 25px 18px;
+            }
+        }
+
+        @media(max-width: 550px) {
+            .analysis-card {
+                padding: 18px;
+            }
+
+            .mode-options {
+                grid-template-columns: 1fr;
+            }
+
+            .topbar {
+                margin-bottom: 30px;
+            }
+
+            .metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        /* DASHBOARD PANELLERİ */
+        .page-section {
+            display: none;
+        }
+
+        .page-section.active {
+            display: block;
+            animation: pageFade .2s ease;
+        }
+
+        @keyframes pageFade {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .nav-item {
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .dashboard-card {
+            background: var(--card, #151b2b);
+            border: 1px solid var(--border, #293247);
+            border-radius: 14px;
+            padding: 24px;
+            margin-bottom: 22px;
+            min-width: 0;
+        }
+
+        .dashboard-card h3 {
+            margin: 0 0 18px;
+        }
+
+        .dashboard-toolbar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .dashboard-toolbar input,
+        .dashboard-toolbar select {
+            background: #0e1422;
+            color: #e8edf7;
+            border: 1px solid #34415a;
+            border-radius: 8px;
+            padding: 11px 13px;
+            min-height: 42px;
+        }
+
+        .dashboard-toolbar input {
+            flex: 1;
+            min-width: 180px;
+        }
+
+        .dashboard-toolbar button {
+            border: 0;
+            border-radius: 8px;
+            padding: 11px 16px;
+            cursor: pointer;
+            color: white;
+            background: #315fce;
+            font-weight: 600;
+        }
+
+        .dashboard-toolbar button.danger {
+            background: #a93648;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        .dashboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 650px;
+            font-size: 13px;
+        }
+
+        .dashboard-table th,
+        .dashboard-table td {
+            padding: 13px 12px;
+            border-bottom: 1px solid #293247;
+            text-align: left;
+            vertical-align: middle;
+        }
+
+        .dashboard-table th {
+            color: #9eacc5;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .dashboard-table td {
+            color: #dce4f3;
+        }
+
+        .dashboard-table tr:last-child td {
+            border-bottom: 0;
+        }
+
+        .table-empty {
+            color: #9eacc5;
+            text-align: center !important;
+            padding: 28px !important;
+        }
+
+        .status-pill {
+            display: inline-block;
+            border-radius: 20px;
+            padding: 5px 9px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .status-pill.normal {
+            color: #70dfaa;
+            background: #153a30;
+        }
+
+        .status-pill.malicious {
+            color: #ff929c;
+            background: #48232d;
+        }
+
+        .metric-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(130px, 1fr));
+            gap: 14px;
+            margin-bottom: 22px;
+        }
+
+        .metric-box {
+            padding: 18px;
+            border-radius: 10px;
+            background: #101827;
+            border: 1px solid #293247;
+        }
+
+        .metric-box span {
+            display: block;
+            color: #9eacc5;
+            font-size: 12px;
+            margin-bottom: 9px;
+        }
+
+        .metric-box strong {
+            font-size: 22px;
+            color: #f1f5ff;
+        }
+
+        .best-model {
+            padding: 15px 18px;
+            border: 1px solid #315fce;
+            border-radius: 10px;
+            background: #172746;
+            margin-bottom: 20px;
+            color: #dce8ff;
+        }
+
+        .latest-result {
+            line-height: 1.8;
+            overflow-wrap: anywhere;
+        }
+
+        .latest-result code {
+            display: block;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            background: #101827;
+            border-radius: 8px;
+            padding: 14px;
+            margin: 8px 0 16px;
+            color: #dce4f3;
+        }
+
+        .mobile-menu-button {
+            display: none;
+            border: 1px solid #34415a;
+            background: #151b2b;
+            color: #e8edf7;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-right: 12px;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar.open {
+                display: flex !important;
+                position: fixed;
+                z-index: 1000;
+                top: 0;
+                bottom: 0;
+                left: 0;
+                width: min(280px, 85vw);
+                overflow-y: auto;
+                box-shadow: 12px 0 35px rgba(0,0,0,.45);
+            }
+
+            .mobile-menu-button {
+                display: inline-block;
+            }
+
+            .breadcrumb {
+                flex: 1;
+            }
+
+            .metric-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .dashboard-card {
+                padding: 16px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .metric-grid {
+                grid-template-columns: 1fr 1fr;
+                gap: 8px;
+            }
+
+            .metric-box {
+                padding: 12px;
+            }
+
+            .metric-box strong {
+                font-size: 18px;
+            }
+
+            .user-badge {
+                display: none;
+            }
+        }
+
+</style>
+</head>
+
+<body>
+
+<div class="layout">
+
+    <aside class="sidebar">
+
+        <div class="brand">
+            <div class="brand-icon">⌘</div>
+            <div>
+                <h2>SQLi Detection</h2>
+                <span>Machine Learning Security</span>
+            </div>
+        </div>
+
+        <div class="nav-title">ANA MENÜ</div>
+
+        <div class="nav-item active" data-page="analysis">
+        <span>⌕</span> Girdi Analiz
+        </div>
+ 
+        <div class="nav-item" data-page="results">
+        <span>◈</span> Analiz Sonuç
+        </div>
+
+        <div class="nav-title">SİSTEM</div>
+
+        <div class="nav-item" data-page="performance">
+    <span>▥</span> Model Performansı
+</div>
+
+<div class="nav-item" data-page="history">
+    <span>◷</span> Analiz Geçmişi 
+</div>
+
+        <div class="sidebar-footer">
+            <div class="status">
+                <span class="dot"></span>
+                <span id="apiStatusText">API bağlantısı kontrol ediliyor</span>
+            </div>
+        </div>
+
+    </aside>
+
+    <main>
+
+        <header class="topbar">
+            <button class="mobile-menu-button" id="mobileMenuButton"
+                    type="button" aria-label="Menüyü aç">☰</button>
+            <div class="breadcrumb">
+                SQLi Detection / Girdi Analiz
+            </div>
+
+            <div class="user-badge">
+                Proje 8 · 2026
+            </div>
+        </header>
+
+        <section class="page-section active" id="page-analysis">
+
+        <section class="page-heading">
+
+            <div class="eyebrow">SECURITY ANALYSIS PLATFORM</div>
+
+            <h1>SQL Sorgu Analizi</h1>
+
+            <p class="subtitle">
+                Makine öğrenmesi tabanlı SQL Injection tespit sistemi.
+                SQL sorgularınızı analiz ederek potansiyel güvenlik
+                tehditlerini belirleyin.
+            </p>
+
+        </section>
+
+        <section class="analysis-card">
+
+            <div class="card-heading">
+                <h3>Yeni Analiz Oluştur</h3>
+                <span class="badge">LOGISTIC REGRESSION</span>
+            </div>
+
+            <label for="sqlQuery">Analiz edilecek SQL sorgusu</label>
+
+            <textarea
+                id="sqlQuery"
+                maxlength="10000"
+                placeholder="SELECT * FROM users WHERE username = 'admin'..."
+            ></textarea>
+
+            <div class="input-footer">
+                <span>SQL sorgunuzu buraya girin.</span>
+                <span id="charCount">0 / 10000</span>
+            </div>
+
+            <div class="mode-section">
+
+                <label>Analiz yöntemi</label>
+
+                <div class="mode-options">
+
+                    <label class="mode-option selected" id="quickOption">
+                        <input type="radio" name="mode" value="quick" checked>
+                        <strong>⚡ Hızlı Analiz</strong>
+                        <p>
+                            Sorguyu analiz eder ve tahmin sonucunu döndürür.
+                            Geçmişe kayıt oluşturmaz.
+                        </p>
+                    </label>
+
+                    <label class="mode-option" id="fullOption">
+                        <input type="radio" name="mode" value="full">
+                        <strong>◈ Tam Analiz</strong>
+                        <p>
+                            Sorguyu analiz eder ve sonucu veritabanındaki
+                            analiz geçmişine kaydeder.
+                        </p>
+                    </label>
+
+                </div>
+
+            </div>
+
+            <div id="errorMessage" class="error"></div>
+
+            <div class="button-row">
+
+                <button class="analyze-btn" id="analyzeButton">
+                    Analizi Başlat →
+                </button>
+
+            </div>
+
+        </section>
+
+        <section class="result-card" id="resultCard">
+
+            <div class="result-header">
+                <h3>Analiz Sonucu</h3>
+                <span class="badge">API RESPONSE</span>
+            </div>
+
+            <div class="result-status" id="prediction"></div>
+
+            <div class="metrics">
+
+                <div class="metric">
+                    <span>Malicious olasılığı</span>
+                    <strong id="confidence">-</strong>
+                </div>
+
+                <div class="metric">
+                    <span>Tehdit seviyesi</span>
+                    <strong id="severity">-</strong>
+                </div>
+
+            </div>
+
+            <div class="result-details">
+                <strong>Analiz edilen sorgu</strong>
+                <code id="analyzedQuery"></code>
+
+                <br>
+
+                <strong>Şüpheli öğeler</strong>
+                <div class="findings" id="findings"></div>
+            </div>
+
+        </section>
+
+
+        </section>
+
+        <!-- SON ANALİZ SONUCU -->
+        <section class="page-section" id="page-results">
+            <section class="page-heading">
+                <div class="eyebrow">ANALYSIS OUTPUT</div>
+                <h1>Analiz Sonuçları</h1>
+                <p class="subtitle">
+                    Gerçekleştirilen son sorgu analizinin sonuçları.
+                </p>
+            </section>
+
+            <div class="dashboard-card">
+                <div id="latestResultContent" class="latest-result">
+                    <p>Henüz bir analiz gerçekleştirilmedi.
+                       Sonucu görmek için Girdi Analiz ekranını kullanın.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MODEL PERFORMANSI -->
+        <section class="page-section" id="page-performance">
+            <section class="page-heading">
+                <div class="eyebrow">MODEL EVALUATION</div>
+                <h1>Model Performansı</h1>
+                <p class="subtitle">
+                    Makine öğrenmesi modellerinin test metriklerine göre
+                    karşılaştırılması.
+                </p>
+            </section>
+
+            <div class="dashboard-card">
+                <h3>En Başarılı Model</h3>
+                <div id="bestModel" class="best-model">
+                    Model performansı yükleniyor...
+                </div>
+
+                <div class="metric-grid" id="bestModelMetrics">
+                    <div class="metric-box"><span>Accuracy</span><strong>-</strong></div>
+                    <div class="metric-box"><span>Precision</span><strong>-</strong></div>
+                    <div class="metric-box"><span>Recall</span><strong>-</strong></div>
+                    <div class="metric-box"><span>F1-Score</span><strong>-</strong></div>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>Modellerin Karşılaştırılması</h3>
+                <div class="table-wrap">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Model</th>
+                                <th>Accuracy</th>
+                                <th>Precision</th>
+                                <th>Recall</th>
+                                <th>F1-Score</th>
+                            </tr>
+                        </thead>
+                        <tbody id="performanceTable">
+                            <tr><td colspan="5" class="table-empty">
+                                Veriler yükleniyor...
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="performanceError" role="status"></p>
+            </div>
+        </section>
+
+        <!-- ANALİZ GEÇMİŞİ -->
+        <section class="page-section" id="page-history">
+            <section class="page-heading">
+                <div class="eyebrow">DATABASE RECORDS</div>
+                <h1>Analiz Geçmişi</h1>
+                <p class="subtitle">
+                    Tam analiz yöntemiyle kaydedilen sorguları görüntüleyin
+                    ve filtreleyin.
+                </p>
+            </section>
+
+            <div class="dashboard-card">
+                <div class="dashboard-toolbar">
+                    <input type="search" id="historySearch"
+                           placeholder="Sorgu içeriğinde ara...">
+                    <select id="historySeverity">
+                        <option value="">Tüm seviyeler</option>
+                        <option value="Düşük">Düşük</option>
+                        <option value="Orta">Orta</option>
+                        <option value="Yüksek">Yüksek</option>
+                    </select>
+                    <button type="button" id="historySearchButton">Filtrele</button>
+                    <button type="button" class="danger" id="clearHistoryButton">
+                        Geçmişi Temizle
+                    </button>
+                </div>
+
+                <p id="historyCount">Kayıtlar yükleniyor...</p>
+
+                <div class="table-wrap">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Tarih</th>
+                                <th>Sorgu</th>
+                                <th>Sonuç</th>
+                                <th>Güven</th>
+                                <th>Seviye</th>
+                            </tr>
+                        </thead>
+                        <tbody id="historyTable">
+                            <tr><td colspan="5" class="table-empty">
+                                Kayıtlar yükleniyor...
+                            </td></tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p id="historyError" role="status"></p>
+            </div>
+        </section>
+
+        <footer class="footer">
+            Proje 8 – Makine Öğrenmesiyle SQL Injection Tespiti
+            <br><br>
+            İnönü Üniversitesi · Yazılım Mühendisliği
+        </footer>
+
+    </main>
+
+</div>
+
+<script>
+    const queryInput = document.getElementById("sqlQuery");
+    const charCount = document.getElementById("charCount");
+    const analyzeButton = document.getElementById("analyzeButton");
+    const quickOption = document.getElementById("quickOption");
+    const fullOption = document.getElementById("fullOption");
+    const resultCard = document.getElementById("resultCard");
+    const errorMessage = document.getElementById("errorMessage");
+
+    let latestAnalysis = null;
+
+    const pageNames = {
+        analysis: "Girdi Analiz",
+        results: "Analiz Sonuç",
+        performance: "Model Performansı",
+        history: "Analiz Geçmişi"
+    };
+
+    function setPage(page) {
+        document.querySelectorAll(".page-section").forEach(section => {
+            section.classList.toggle("active", section.id === "page-" + page);
+        });
+
+        document.querySelectorAll(".nav-item[data-page]").forEach(item => {
+            item.classList.toggle("active", item.dataset.page === page);
+        });
+
+        const breadcrumb = document.querySelector(".breadcrumb");
+        breadcrumb.textContent = "SQLi Detection / " + pageNames[page];
+
+        document.querySelector(".sidebar").classList.remove("open");
+
+        if (page === "performance") loadPerformance();
+        if (page === "history") loadHistory();
+    }
+
+    document.querySelectorAll(".nav-item[data-page]").forEach(item => {
+        item.addEventListener("click", () => setPage(item.dataset.page));
+    });
+
+    document.getElementById("mobileMenuButton").addEventListener("click", () => {
+        document.querySelector(".sidebar").classList.toggle("open");
+    });
+
+    queryInput.addEventListener("input", () => {
+        charCount.textContent = `${queryInput.value.length} / 10000`;
+    });
+
+    document.querySelectorAll('input[name="mode"]').forEach(input => {
+        input.addEventListener("change", () => {
+            quickOption.classList.toggle(
+                "selected", input.value === "quick" && input.checked
+            );
+            fullOption.classList.toggle(
+                "selected", input.value === "full" && input.checked
+            );
+        });
+    });
+
+    analyzeButton.addEventListener("click", async () => {
+        const query = queryInput.value.trim();
+
+        errorMessage.classList.remove("visible");
+        resultCard.classList.remove("visible");
+
+        if (!query) {
+            showError("Lütfen analiz edilecek bir SQL sorgusu girin.");
+            return;
+        }
+
+        const selectedMode = document.querySelector(
+            'input[name="mode"]:checked'
+        ).value;
+
+        const endpoint = selectedMode === "quick"
+            ? "/api/analyze/quick"
+            : "/api/analyze";
+
+        analyzeButton.disabled = true;
+        analyzeButton.textContent = "Analiz ediliyor...";
+
+        try {
+            const response = await fetch(endpoint, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({ query })
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Analiz isteği başarısız oldu.");
+            }
+
+            displayResult(data);
+        } catch (error) {
+            showError("Backend bağlantısı veya analiz hatası: " + error.message);
+        } finally {
+            analyzeButton.disabled = false;
+            analyzeButton.textContent = "Analizi Başlat →";
+        }
+    });
+
+    function displayResult(data) {
+        latestAnalysis = data;
+
+        const prediction = document.getElementById("prediction");
+        prediction.textContent = data.is_malicious ? "⚠ MALICIOUS" : "✓ NORMAL";
+        prediction.className = data.is_malicious
+            ? "result-status malicious"
+            : "result-status normal";
+
+        document.getElementById("confidence").textContent =
+            "%" + Number(data.confidence).toFixed(2);
+
+        document.getElementById("severity").textContent = data.severity;
+        document.getElementById("analyzedQuery").textContent = data.query;
+
+        const findings = document.getElementById("findings");
+        findings.replaceChildren();
+
+        const suspiciousElements = Array.isArray(data.suspicious_elements)
+            ? data.suspicious_elements : [];
+
+        if (suspiciousElements.length === 0) {
+            const empty = document.createElement("span");
+            empty.className = "empty-findings";
+            empty.textContent = "Şüpheli öğe tespit edilmedi.";
+            findings.appendChild(empty);
+        } else {
+            suspiciousElements.forEach(item => {
+                const tag = document.createElement("span");
+                tag.className = "finding";
+                tag.textContent = item;
+                findings.appendChild(tag);
+            });
+        }
+
+        renderLatestResult(data);
+        resultCard.classList.add("visible");
+        resultCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function renderLatestResult(data) {
+        const container = document.getElementById("latestResultContent");
+        container.replaceChildren();
+
+        const heading = document.createElement("h3");
+        heading.textContent = data.is_malicious
+            ? "⚠ MALICIOUS – Zararlı Sorgu"
+            : "✓ NORMAL – Normal Sorgu";
+
+        const confidence = document.createElement("p");
+        confidence.textContent =
+            "Malicious olasılığı: %" + Number(data.confidence).toFixed(2);
+
+        const severity = document.createElement("p");
+        severity.textContent = "Tehdit seviyesi: " + data.severity;
+
+        const queryLabel = document.createElement("strong");
+        queryLabel.textContent = "Analiz edilen sorgu";
+
+        const query = document.createElement("code");
+        query.textContent = data.query;
+
+        const findingsLabel = document.createElement("strong");
+        findingsLabel.textContent = "Şüpheli öğeler";
+
+        const findings = document.createElement("p");
+        const items = Array.isArray(data.suspicious_elements)
+            ? data.suspicious_elements : [];
+        findings.textContent = items.length
+            ? items.join(" · ")
+            : "Şüpheli öğe tespit edilmedi.";
+
+        container.append(
+            heading, confidence, severity, queryLabel, query,
+            findingsLabel, findings
+        );
+    }
+
+    function showError(message) {
+        errorMessage.textContent = message;
+        errorMessage.classList.add("visible");
+    }
+
+    async function checkApiStatus() {
+        const statusText = document.getElementById("apiStatusText");
+        const dot = document.querySelector(".status .dot");
+
+        try {
+            const response = await fetch("/", { method: "GET" });
+            if (!response.ok) throw new Error("API yanıt vermedi.");
+
+            statusText.textContent = "API bağlantısı aktif";
+            dot.style.background = "#39cf8a";
+        } catch (error) {
+            statusText.textContent = "API bağlantısı yok";
+            dot.style.background = "#e05260";
+        }
+    }
+
+    function formatPercent(value) {
+        return (Number(value) * 100).toFixed(2) + "%";
+    }
+
+    async function loadPerformance() {
+        const table = document.getElementById("performanceTable");
+        const bestModel = document.getElementById("bestModel");
+        const metrics = document.getElementById("bestModelMetrics");
+        const error = document.getElementById("performanceError");
+
+        error.textContent = "";
+        table.replaceChildren();
+
+        try {
+            const response = await fetch("/api/models/performance");
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Performans verileri alınamadı.");
+            }
+
+            const models = Array.isArray(data.models) ? data.models : [];
+            const best = models.find(model => model.Model === data.best_model)
+                || models[0];
+
+            bestModel.textContent = best
+                ? "En iyi model: " + data.best_model + ". " + (data.reason || "")
+                : "Model bilgisi bulunamadı.";
+
+            metrics.replaceChildren();
+
+            if (best) {
+                [
+                    ["Accuracy", best.Accuracy],
+                    ["Precision", best.Precision],
+                    ["Recall", best.Recall],
+                    ["F1-Score", best["F1-Score"]]
+                ].forEach(([label, value]) => {
+                    const box = document.createElement("div");
+                    box.className = "metric-box";
+
+                    const title = document.createElement("span");
+                    title.textContent = label;
+
+                    const number = document.createElement("strong");
+                    number.textContent = formatPercent(value);
+
+                    box.append(title, number);
+                    metrics.appendChild(box);
+                });
+            }
+
+            if (!models.length) {
+                const row = table.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.className = "table-empty";
+                cell.textContent = "Performans kaydı bulunamadı.";
+                return;
+            }
+
+            models.forEach(model => {
+                const row = table.insertRow();
+                [
+                    model.Model,
+                    formatPercent(model.Accuracy),
+                    formatPercent(model.Precision),
+                    formatPercent(model.Recall),
+                    formatPercent(model["F1-Score"])
+                ].forEach(value => {
+                    const cell = row.insertCell();
+                    cell.textContent = value;
+                });
+            });
+        } catch (err) {
+            error.textContent = "Performans verisi yüklenemedi: " + err.message;
+            bestModel.textContent = "Veriler alınamadı.";
+        }
+    }
+
+    async function loadHistory() {
+        const table = document.getElementById("historyTable");
+        const count = document.getElementById("historyCount");
+        const error = document.getElementById("historyError");
+
+        table.replaceChildren();
+        error.textContent = "";
+
+        const search = document.getElementById("historySearch").value.trim();
+        const severity = document.getElementById("historySeverity").value;
+
+        const params = new URLSearchParams();
+        if (search) params.set("search", search);
+        if (severity) params.set("severity", severity);
+
+        try {
+            const response = await fetch("/api/history?" + params.toString());
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.detail || "Geçmiş kayıtları alınamadı.");
+            }
+
+            const records = Array.isArray(data.history) ? data.history : [];
+            count.textContent = "Gösterilen kayıt sayısı: " +
+                records.length + " / Toplam: " + data.total;
+
+            if (!records.length) {
+                const row = table.insertRow();
+                const cell = row.insertCell();
+                cell.colSpan = 5;
+                cell.className = "table-empty";
+                cell.textContent = "Bu filtrelerle eşleşen kayıt bulunamadı.";
+                return;
+            }
+
+            records.forEach(record => {
+                const row = table.insertRow();
+
+                const dateCell = row.insertCell();
+                const date = new Date(record.created_at);
+                dateCell.textContent = Number.isNaN(date.getTime())
+                    ? String(record.created_at || "-")
+                    : date.toLocaleString("tr-TR");
+
+                const queryCell = row.insertCell();
+                queryCell.textContent = record.query || "-";
+                queryCell.title = record.query || "";
+
+                const predictionCell = row.insertCell();
+                const pill = document.createElement("span");
+                pill.className = "status-pill " +
+                    (record.is_malicious ? "malicious" : "normal");
+                pill.textContent = record.is_malicious ? "MALICIOUS" : "NORMAL";
+                predictionCell.appendChild(pill);
+
+                const confidenceCell = row.insertCell();
+                confidenceCell.textContent =
+                    "%" + Number(record.confidence).toFixed(2);
+
+                const severityCell = row.insertCell();
+                severityCell.textContent = record.severity || "-";
+            });
+        } catch (err) {
+            count.textContent = "Geçmiş yüklenemedi.";
+            error.textContent = err.message;
+        }
+    }
+
+    document.getElementById("historySearchButton").addEventListener(
+        "click", loadHistory
+    );
+
+    document.getElementById("historySearch").addEventListener(
+        "keydown", event => {
+            if (event.key === "Enter") loadHistory();
+        }
+    );
+
+    document.getElementById("historySeverity").addEventListener(
+        "change", loadHistory
+    );
+
+    document.getElementById("clearHistoryButton").addEventListener(
+        "click", async () => {
+            const confirmed = window.confirm(
+                "Tüm analiz geçmişini silmek istediğinize emin misiniz?"
+            );
+
+            if (!confirmed) return;
+
+            const button = document.getElementById("clearHistoryButton");
+            button.disabled = true;
+
+            try {
+                const response = await fetch("/api/history", {
+                    method: "DELETE"
+                });
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(data.detail || "Geçmiş temizlenemedi.");
+                }
+
+                document.getElementById("historySearch").value = "";
+                document.getElementById("historySeverity").value = "";
+                await loadHistory();
+                document.getElementById("historyError").textContent =
+                    data.message || "Analiz geçmişi temizlendi.";
+            } catch (err) {
+                document.getElementById("historyError").textContent =
+                    "Temizleme hatası: " + err.message;
+            } finally {
+                button.disabled = false;
+            }
+        }
+    );
+
+    checkApiStatus();
+</script>
+
+</body>
+</html>
